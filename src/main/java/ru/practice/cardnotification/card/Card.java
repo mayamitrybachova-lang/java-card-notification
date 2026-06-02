@@ -1,6 +1,7 @@
 package ru.practice.cardnotification.card;
 
 import ru.practice.cardnotification.client.Client;
+
 import java.time.LocalDate;
 
 public class Card {
@@ -9,6 +10,7 @@ public class Card {
     private String cardNumber;
     private LocalDate expirationDate;
     private Client client;
+    private boolean active;
 
     public Card(Long id,
                 String cardNumber,
@@ -18,6 +20,7 @@ public class Card {
         this.cardNumber = cardNumber;
         this.expirationDate = expirationDate;
         this.client = client;
+        this.active = true;
     }
 
     public Long getId() {
@@ -34,5 +37,13 @@ public class Card {
 
     public Client getClient() {
         return client;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void deactivate() {
+        this.active = false;
     }
 }

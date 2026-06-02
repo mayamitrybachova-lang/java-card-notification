@@ -16,4 +16,19 @@ public class CardRepository {
     public List<Card> getAllCards() {
         return cards;
     }
+
+    public void deactivateCard(Long cardId) {
+
+        for (Card card : cards) {
+
+            if (card.getId().equals(cardId)) {
+                card.deactivate();
+                return;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "Card with id " + cardId + " not found"
+        );
+    }
 }

@@ -19,10 +19,11 @@ public class Main {
         Client client1 = new Client(
                 1L,
                 "Иван Иванов",
-                "ivan@mail.ru"
+                "ivan@mail.Фru"
         );
 
         clientRepository.addClient(client1);
+
 
         Card card1 = new Card(
                 1L,
@@ -40,6 +41,10 @@ public class Main {
 
         cardRepository.addCard(card1);
         cardRepository.addCard(card2);
+
+        cardRepository.deactivateCard(1L);
+
+
 
         NotificationService notificationService =
                 new NotificationService(cardRepository);

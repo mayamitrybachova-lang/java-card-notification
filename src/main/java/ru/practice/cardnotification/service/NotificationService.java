@@ -21,6 +21,10 @@ public class NotificationService {
 
         for (Card card : cardRepository.getAllCards()) {
 
+            if (!card.isActive()) {
+                continue;
+            }
+
             if (card.getExpirationDate().isBefore(LocalDate.now())
                     || card.getExpirationDate().isEqual(LocalDate.now())) {
 
