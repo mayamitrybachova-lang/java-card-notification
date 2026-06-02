@@ -10,6 +10,20 @@ public class ClientRepository {
     private final List<Client> clients = new ArrayList<>();
 
     public void addClient(Client client) {
+
+        for (Client existingClient : clients) {
+
+            if (existingClient.getEmail()
+                    .equalsIgnoreCase(client.getEmail())) {
+
+                throw new IllegalArgumentException(
+                        "Client with email "
+                                + client.getEmail()
+                                + " already exists"
+                );
+            }
+        }
+
         clients.add(client);
     }
 
