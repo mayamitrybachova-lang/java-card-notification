@@ -6,6 +6,7 @@ import ru.practice.cardnotification.repository.CardRepository;
 import ru.practice.cardnotification.repository.ClientRepository;
 import ru.practice.cardnotification.service.NotificationService;
 import ru.practice.cardnotification.thread.NotificationThread;
+import ru.practice.cardnotification.service.CardReissueService;
 
 import java.time.LocalDate;
 
@@ -40,7 +41,16 @@ public class Main {
 
         cardRepository.addCard(card1);
         cardRepository.addCard(card2);
+        CardReissueService reissueService =
+                new CardReissueService(cardRepository);
 
+        Card newCard =
+                reissueService.reissueCard(card1);
+
+        System.out.println(
+                "New card created: "
+                        + newCard.getCardNumber()
+        );
         NotificationService notificationService =
                 new NotificationService(cardRepository);
 
