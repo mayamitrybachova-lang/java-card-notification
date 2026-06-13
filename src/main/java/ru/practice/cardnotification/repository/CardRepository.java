@@ -5,18 +5,21 @@ import ru.practice.cardnotification.card.Card;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CardRepository {
+public class CardRepository implements CardStorage {
 
     private final List<Card> cards = new ArrayList<>();
 
+    @Override
     public void addCard(Card card) {
         cards.add(card);
     }
 
+    @Override
     public List<Card> getAllCards() {
         return cards;
     }
 
+    @Override
     public void deactivateCard(Long cardId) {
 
         for (Card card : cards) {

@@ -5,10 +5,11 @@ import ru.practice.cardnotification.client.Client;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ClientRepository {
+public class ClientRepository implements ClientStorage {
 
     private final List<Client> clients = new ArrayList<>();
 
+    @Override
     public void addClient(Client client) {
 
         for (Client existingClient : clients) {
@@ -27,6 +28,7 @@ public class ClientRepository {
         clients.add(client);
     }
 
+    @Override
     public List<Client> getAllClients() {
         return clients;
     }

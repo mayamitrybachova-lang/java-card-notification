@@ -1,7 +1,7 @@
 package ru.practice.cardnotification.service;
 
 import ru.practice.cardnotification.card.Card;
-import ru.practice.cardnotification.repository.CardRepository;
+import ru.practice.cardnotification.repository.CardStorage;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -9,9 +9,9 @@ import java.util.List;
 
 public class NotificationService {
 
-    private final CardRepository cardRepository;
+    private final CardStorage cardRepository;
 
-    public NotificationService(CardRepository cardRepository) {
+    public NotificationService(CardStorage cardRepository) {
         this.cardRepository = cardRepository;
     }
 

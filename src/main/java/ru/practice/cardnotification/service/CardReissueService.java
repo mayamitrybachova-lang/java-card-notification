@@ -1,15 +1,15 @@
 package ru.practice.cardnotification.service;
 
 import ru.practice.cardnotification.card.Card;
-import ru.practice.cardnotification.repository.CardRepository;
+import ru.practice.cardnotification.repository.CardStorage;
 
 import java.time.LocalDate;
 
 public class CardReissueService {
 
-    private final CardRepository cardRepository;
+    private final CardStorage cardRepository;
 
-    public CardReissueService(CardRepository cardRepository) {
+    public CardReissueService(CardStorage cardRepository) {
         this.cardRepository = cardRepository;
     }
 
