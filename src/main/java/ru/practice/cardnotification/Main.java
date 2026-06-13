@@ -41,8 +41,6 @@ public class Main {
         cardRepository.addCard(card1);
         cardRepository.addCard(card2);
 
-        cardRepository.deactivateCard(1L);
-
         NotificationService notificationService =
                 new NotificationService(cardRepository);
 
