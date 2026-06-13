@@ -45,5 +45,6 @@ public class Card {
 
     public void deactivate() {
         this.active = false;
+
     }
 }
