@@ -5,9 +5,9 @@ import ru.practice.cardnotification.client.Client;
 import ru.practice.cardnotification.repository.CardRepository;
 import ru.practice.cardnotification.repository.ClientRepository;
 import ru.practice.cardnotification.service.NotificationService;
+import ru.practice.cardnotification.thread.NotificationThread;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public class Main {
 
@@ -19,11 +19,10 @@ public class Main {
         Client client1 = new Client(
                 1L,
                 "Иван Иванов",
-                "ivan@mail.Фru"
+                "ivan@mail.ru"
         );
 
         clientRepository.addClient(client1);
-
 
         Card card1 = new Card(
                 1L,
@@ -44,22 +43,12 @@ public class Main {
 
         cardRepository.deactivateCard(1L);
 
-
-
         NotificationService notificationService =
                 new NotificationService(cardRepository);
 
-        List<Card> expiredCards =
-                notificationService.findExpiredCards();
+        NotificationThread notificationThread =
+                new NotificationThread(notificationService);
 
-        System.out.println("Просроченные карты:");
-
-        for (Card card : expiredCards) {
-            System.out.println(
-                    card.getCardNumber()
-                            + " "
-                            + card.getClient().getFullName()
-            );
-        }
+        notificationThread.start();
     }
 }
