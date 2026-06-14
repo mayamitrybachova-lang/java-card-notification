@@ -22,7 +22,8 @@ public class Main {
         Client client1 = new Client(
                 1L,
                 "Иван Иванов",
-                "ivan@mail.ru"
+                "ivan@mail.ru",
+                LocalDate.of(1995, 5, 15)
         );
 
         clientRepository.addClient(client1);
@@ -30,6 +31,7 @@ public class Main {
         Card card1 = new Card(
                 1L,
                 "1234567890123456",
+                LocalDate.of(2022, 1, 1),
                 LocalDate.of(2024, 12, 31),
                 client1
         );
@@ -37,12 +39,14 @@ public class Main {
         Card card2 = new Card(
                 2L,
                 "1111222233334444",
+                LocalDate.of(2025, 1, 1),
                 LocalDate.of(2028, 12, 31),
                 client1
         );
 
         cardRepository.addCard(card1);
         cardRepository.addCard(card2);
+
         CardReissueService reissueService =
                 new CardReissueService(cardRepository);
 
@@ -53,6 +57,7 @@ public class Main {
                 "New card created: "
                         + newCard.getCardNumber()
         );
+
         NotificationService notificationService =
                 new NotificationService(cardRepository);
 

@@ -12,20 +12,32 @@ public class ClientRepository implements ClientStorage {
     @Override
     public void addClient(Client client) {
 
-        for (Client existingClient : clients) {
+        Client existingClient =
+                findByEmail(client.getEmail());
 
-            if (existingClient.getEmail()
-                    .equalsIgnoreCase(client.getEmail())) {
+        if (existingClient != null) {
 
-                throw new IllegalArgumentException(
-                        "Client with email "
-                                + client.getEmail()
-                                + " already exists"
-                );
-            }
+            throw new IllegalArgumentException(
+                    "CLIENT_EXISTS:" +
+                            existingClient.getId()
+            );
         }
 
         clients.add(client);
+    }
+
+    public Client findByEmail(String email) {
+
+        for (Client client : clients) {
+
+            if (client.getEmail()
+                    .equalsIgnoreCase(email)) {
+
+                return client;
+            }
+        }
+
+        return null;
     }
 
     @Override

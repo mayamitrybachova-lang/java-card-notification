@@ -20,6 +20,7 @@ public class CardReissueService {
         Card newCard = new Card(
                 oldCard.getId() + 1000,
                 oldCard.getCardNumber() + "_NEW",
+                LocalDate.now(),
                 LocalDate.now().plusYears(3),
                 oldCard.getClient()
         );

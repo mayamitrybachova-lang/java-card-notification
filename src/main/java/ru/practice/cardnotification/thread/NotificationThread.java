@@ -9,8 +9,11 @@ public class NotificationThread extends Thread {
 
     private final NotificationService notificationService;
 
-    public NotificationThread(NotificationService notificationService) {
-        this.notificationService = notificationService;
+    public NotificationThread(
+            NotificationService notificationService) {
+
+        this.notificationService =
+                notificationService;
     }
 
     @Override
@@ -21,22 +24,40 @@ public class NotificationThread extends Thread {
             List<Card> expiredCards =
                     notificationService.findExpiredCards();
 
-            System.out.println("=== Notification Check ===");
+            System.out.println(
+                    "=== Notification Check ==="
+            );
 
             for (Card card : expiredCards) {
 
                 System.out.println(
-                        "Card expired: "
+                        "Notification sent to "
+                                + card.getClient()
+                                .getEmail()
+                );
+
+                System.out.println(
+                        "Card "
                                 + card.getCardNumber()
-                                + " Owner: "
-                                + card.getClient().getFullName()
+                                + " expired"
+                );
+
+                card.deactivate();
+
+                System.out.println(
+                        "Card deactivated"
                 );
             }
 
             try {
+
                 Thread.sleep(10000);
+
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+
+                Thread.currentThread()
+                        .interrupt();
+
                 break;
             }
         }

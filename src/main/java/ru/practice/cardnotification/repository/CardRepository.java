@@ -11,7 +11,35 @@ public class CardRepository implements CardStorage {
 
     @Override
     public void addCard(Card card) {
+
+        Card existingCard =
+                findByCardNumber(
+                        card.getCardNumber()
+                );
+
+        if (existingCard != null) {
+
+            throw new IllegalArgumentException(
+                    "Card number already exists"
+            );
+        }
+
         cards.add(card);
+    }
+
+    public Card findByCardNumber(
+            String cardNumber) {
+
+        for (Card card : cards) {
+
+            if (card.getCardNumber()
+                    .equals(cardNumber)) {
+
+                return card;
+            }
+        }
+
+        return null;
     }
 
     @Override

@@ -45,6 +45,9 @@ public class CardApplication extends Application {
         TextField nameField = new TextField();
         nameField.setPromptText("Имя клиента");
 
+        TextField birthDateField = new TextField();
+        birthDateField.setPromptText("Дата рождения (ГГГГ-ММ-ДД)");
+
         TextField emailField = new TextField();
         emailField.setPromptText("Email клиента");
 
@@ -102,7 +105,10 @@ public class CardApplication extends Application {
                 Client client = new Client(
                         nextClientId++,
                         nameField.getText(),
-                        emailField.getText()
+                        emailField.getText(),
+                        LocalDate.parse(
+                                birthDateField.getText()
+                        )
                 );
 
                 clientRepository.addClient(client);
@@ -157,6 +163,7 @@ public class CardApplication extends Application {
                 Card card = new Card(
                         nextCardId++,
                         cardNumberField.getText(),
+                        LocalDate.now(),
                         LocalDate.now().plusYears(3),
                         selectedClient
                 );
@@ -187,6 +194,7 @@ public class CardApplication extends Application {
         leftPanel.getChildren().addAll(
                 clientLabel,
                 nameField,
+                birthDateField,
                 emailField,
                 createClientButton,
 
