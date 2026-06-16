@@ -65,4 +65,9 @@ public class Card {
     public void deactivate() {
         this.active = false;
     }
+    public boolean isExpired() {
+
+        return expirationDate.isBefore(LocalDate.now())
+                || expirationDate.isEqual(LocalDate.now());
+    }
 }
