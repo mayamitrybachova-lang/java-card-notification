@@ -1,11 +1,12 @@
 package ru.practice.cardnotification.ui;
 
 import javafx.application.Application;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -16,6 +17,10 @@ import ru.practice.cardnotification.repository.CardRepository;
 import ru.practice.cardnotification.repository.ClientRepository;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+import ru.practice.cardnotification.service.NotificationService;
+import ru.practice.cardnotification.thread.NotificationThread;
 
 public class CardApplication extends Application {
 
@@ -27,12 +32,28 @@ public class CardApplication extends Application {
 
     private Long nextClientId = 1L;
     private Long nextCardId = 1L;
+    private TableView<Card> cardsTable;
 
     @Override
     public void start(Stage stage) {
 
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+        NotificationService notificationService =
+                new NotificationService(cardRepository);
+
+        NotificationThread notificationThread =
+                new NotificationThread(
+                        notificationService,
+                        cardRepository
+                );
+
+        notificationThread.setDaemon(true);
+        notificationThread.start();
+
         Label titleLabel =
-                new Label("Card Notification System");
+                new Label("Система уведомлений банковских карт");
 
         titleLabel.setStyle(
                 "-fx-font-size: 22px;" +
@@ -43,10 +64,12 @@ public class CardApplication extends Application {
                 new Label("Создание клиента");
 
         TextField nameField = new TextField();
-        nameField.setPromptText("Имя клиента");
+        nameField.setPromptText("ФИО клиента");
 
         TextField birthDateField = new TextField();
-        birthDateField.setPromptText("Дата рождения (ГГГГ-ММ-ДД)");
+        birthDateField.setPromptText(
+                "Дата рождения (ДД.ММ.ГГГГ)"
+        );
 
         TextField emailField = new TextField();
         emailField.setPromptText("Email клиента");
@@ -54,22 +77,48 @@ public class CardApplication extends Application {
         Button createClientButton =
                 new Button("Создать клиента");
 
-        createClientButton.setStyle(
-                "-fx-background-color: #4CAF50;" +
+        Label cardLabel =
+                new Label("Создание карты");
+
+        Label deactivateLabel =
+                new Label("Аннулирование карты");
+
+        TextField deactivateCardIdField =
+                new TextField();
+
+        deactivateCardIdField.setPromptText(
+                "ID карты"
+        );
+
+        Button deactivateCardButton =
+                new Button("Аннулировать карту");
+
+        deactivateCardButton.setStyle(
+                "-fx-background-color: #e53935;" +
                         "-fx-text-fill: white;" +
                         "-fx-font-weight: bold;"
         );
 
-        Label cardLabel =
-                new Label("Создание карты");
-
         TextField clientIdField =
                 new TextField();
-        clientIdField.setPromptText("ID клиента");
+
+        clientIdField.setPromptText(
+                "ID клиента"
+        );
 
         TextField cardNumberField =
                 new TextField();
-        cardNumberField.setPromptText("Номер карты");
+
+        cardNumberField.setPromptText(
+                "Номер карты"
+        );
+
+        TextField expirationDateField =
+                new TextField();
+
+        expirationDateField.setPromptText(
+                "Дата окончания (ДД.ММ.ГГГГ)"
+        );
 
         Button createCardButton =
                 new Button("Создать карту");
@@ -82,18 +131,113 @@ public class CardApplication extends Application {
 
         Label resultLabel = new Label();
 
-        TextArea clientsArea = new TextArea();
-        clientsArea.setEditable(false);
+        TableView<Client> clientsTable =
+                new TableView<>();
 
-        TextArea cardsArea = new TextArea();
-        cardsArea.setEditable(false);
+        TableColumn<Client, Long> clientIdColumn =
+                new TableColumn<>("ID");
+
+        clientIdColumn.setCellValueFactory(
+                new PropertyValueFactory<>("id")
+        );
+
+        TableColumn<Client, String> clientNameColumn =
+                new TableColumn<>("ФИО");
+
+        clientNameColumn.setCellValueFactory(
+                new PropertyValueFactory<>("fullName")
+        );
+
+        TableColumn<Client, String> clientEmailColumn =
+                new TableColumn<>("Email");
+
+        clientEmailColumn.setCellValueFactory(
+                new PropertyValueFactory<>("email")
+        );
+
+        TableColumn<Client, LocalDate> birthDateColumn =
+                new TableColumn<>("Дата рождения");
+
+        birthDateColumn.setCellValueFactory(
+                new PropertyValueFactory<>("birthDate")
+        );
+
+        clientsTable.getColumns().addAll(
+                clientIdColumn,
+                clientNameColumn,
+                clientEmailColumn,
+                birthDateColumn
+        );
+
+        cardsTable =
+                new TableView<>();
+
+        TableColumn<Card, Long> cardIdColumn =
+                new TableColumn<>("ID");
+
+        cardIdColumn.setCellValueFactory(
+                new PropertyValueFactory<>("id")
+        );
+
+        TableColumn<Card, String> cardNumberColumn =
+                new TableColumn<>("Номер карты");
+
+        cardNumberColumn.setCellValueFactory(
+                new PropertyValueFactory<>("cardNumber")
+        );
+
+        TableColumn<Card, LocalDate> issueDateColumn =
+                new TableColumn<>("Дата выдачи");
+
+        issueDateColumn.setCellValueFactory(
+                new PropertyValueFactory<>("issueDate")
+        );
+
+        TableColumn<Card, LocalDate> expirationDateColumn =
+                new TableColumn<>("Срок действия");
+
+        expirationDateColumn.setCellValueFactory(
+                new PropertyValueFactory<>("expirationDate")
+        );
+
+        TableColumn<Card, String> statusColumn =
+                new TableColumn<>("Статус");
+
+        statusColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(
+                        data.getValue().isActive()
+                                ? "Активна"
+                                : "Аннулирована"
+                )
+        );
+
+        TableColumn<Card, String> expiredColumn =
+                new TableColumn<>("Просрочена");
+
+        expiredColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(
+                        data.getValue().isExpired()
+                                ? "Да"
+                                : "Нет"
+                )
+        );
+
+        cardsTable.getColumns().addAll(
+                cardIdColumn,
+                cardNumberColumn,
+                issueDateColumn,
+                expirationDateColumn,
+                statusColumn,
+                expiredColumn
+        );
 
         createClientButton.setOnAction(event -> {
 
             try {
 
                 if (nameField.getText().isBlank()
-                        || emailField.getText().isBlank()) {
+                        || emailField.getText().isBlank()
+                        || birthDateField.getText().isBlank()) {
 
                     resultLabel.setText(
                             "Заполните все поля клиента"
@@ -107,13 +251,14 @@ public class CardApplication extends Application {
                         nameField.getText(),
                         emailField.getText(),
                         LocalDate.parse(
-                                birthDateField.getText()
+                                birthDateField.getText(),
+                                formatter
                         )
                 );
 
                 clientRepository.addClient(client);
 
-                updateClientsArea(clientsArea);
+                refreshClientsTable(clientsTable);
 
                 resultLabel.setText(
                         "Клиент успешно создан"
@@ -121,12 +266,27 @@ public class CardApplication extends Application {
 
                 nameField.clear();
                 emailField.clear();
+                birthDateField.clear();
 
             } catch (Exception e) {
 
-                resultLabel.setText(
-                        e.getMessage()
-                );
+                if (e.getMessage() != null
+                        && e.getMessage().startsWith("CLIENT_EXISTS:")) {
+
+                    String clientId =
+                            e.getMessage()
+                                    .replace("CLIENT_EXISTS:", "");
+
+                    resultLabel.setText(
+                            "Клиент уже существует. ID: " + clientId
+                    );
+
+                } else {
+
+                    resultLabel.setText(
+                            "Неверный формат даты. Используйте ДД.ММ.ГГГГ"
+                    );
+                }
             }
         });
 
@@ -164,13 +324,16 @@ public class CardApplication extends Application {
                         nextCardId++,
                         cardNumberField.getText(),
                         LocalDate.now(),
-                        LocalDate.now().plusYears(3),
+                        LocalDate.parse(
+                                expirationDateField.getText(),
+                                formatter
+                        ),
                         selectedClient
                 );
 
                 cardRepository.addCard(card);
 
-                updateCardsArea(cardsArea);
+                refreshCardsTable(cardsTable);
 
                 resultLabel.setText(
                         "Карта успешно создана"
@@ -178,11 +341,41 @@ public class CardApplication extends Application {
 
                 clientIdField.clear();
                 cardNumberField.clear();
+                expirationDateField.clear();
 
             } catch (Exception e) {
 
                 resultLabel.setText(
                         "Ошибка создания карты"
+                );
+            }
+        });
+
+        deactivateCardButton.setOnAction(event -> {
+
+            try {
+
+                Long cardId =
+                        Long.parseLong(
+                                deactivateCardIdField.getText()
+                        );
+
+                cardRepository.deactivateCard(
+                        cardId
+                );
+
+                refreshCardsTable(cardsTable);
+
+                resultLabel.setText(
+                        "Карта успешно аннулирована"
+                );
+
+                deactivateCardIdField.clear();
+
+            } catch (Exception e) {
+
+                resultLabel.setText(
+                        "Карта не найдена"
                 );
             }
         });
@@ -203,51 +396,44 @@ public class CardApplication extends Application {
                 cardLabel,
                 clientIdField,
                 cardNumberField,
+                expirationDateField,
                 createCardButton,
+
+                new Separator(),
+
+                deactivateLabel,
+                deactivateCardIdField,
+                deactivateCardButton,
 
                 resultLabel
         );
 
-        leftPanel.setStyle(
-                "-fx-background-color: white;" +
-                        "-fx-background-radius: 15;" +
-                        "-fx-border-radius: 15;" +
-                        "-fx-border-color: lightgray;"
-        );
-
-        VBox rightPanel = new VBox(10);
+        VBox rightPanel = new VBox(15);
 
         rightPanel.setPadding(new Insets(20));
 
         Label clientsLabel =
                 new Label("Клиенты");
 
-        clientsLabel.setStyle(
-                "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;"
-        );
-
         Label cardsLabel =
                 new Label("Карты");
 
-        cardsLabel.setStyle(
-                "-fx-font-size: 16px;" +
-                        "-fx-font-weight: bold;"
-        );
-
-        clientsArea.setPrefHeight(250);
-        cardsArea.setPrefHeight(250);
+        clientsTable.setPrefHeight(250);
+        cardsTable.setPrefHeight(250);
 
         rightPanel.getChildren().addAll(
                 clientsLabel,
-                clientsArea,
+                clientsTable,
                 cardsLabel,
-                cardsArea
+                cardsTable
         );
 
         HBox content = new HBox(20);
 
-        HBox.setHgrow(rightPanel, Priority.ALWAYS);
+        HBox.setHgrow(
+                rightPanel,
+                Priority.ALWAYS
+        );
 
         content.getChildren().addAll(
                 leftPanel,
@@ -258,68 +444,35 @@ public class CardApplication extends Application {
 
         root.setPadding(new Insets(20));
 
-        root.setStyle(
-                "-fx-background-color: #f4f6f9;"
-        );
-
         root.getChildren().addAll(
                 titleLabel,
                 content
         );
 
         Scene scene =
-                new Scene(root, 1000, 650);
+                new Scene(root, 1200, 700);
 
         stage.setTitle(
-                "Card Notification System"
+                "Система уведомлений банковских карт"
         );
 
         stage.setScene(scene);
         stage.show();
     }
 
-    private void updateClientsArea(
-            TextArea clientsArea) {
+    private void refreshClientsTable(
+            TableView<Client> table) {
 
-        StringBuilder builder =
-                new StringBuilder();
-
-        for (Client client :
-                clientRepository.getAllClients()) {
-
-            builder.append(client.getId())
-                    .append(" | ")
-                    .append(client.getFullName())
-                    .append(" | ")
-                    .append(client.getEmail())
-                    .append("\n");
-        }
-
-        clientsArea.setText(
-                builder.toString()
+        table.getItems().setAll(
+                clientRepository.getAllClients()
         );
     }
 
-    private void updateCardsArea(
-            TextArea cardsArea) {
+    private void refreshCardsTable(
+            TableView<Card> table) {
 
-        StringBuilder builder =
-                new StringBuilder();
-
-        for (Card card :
-                cardRepository.getAllCards()) {
-
-            builder.append(card.getId())
-                    .append(" | ")
-                    .append(card.getCardNumber())
-                    .append(" | ")
-                    .append(card.getClient()
-                            .getFullName())
-                    .append("\n");
-        }
-
-        cardsArea.setText(
-                builder.toString()
+        table.getItems().setAll(
+                cardRepository.getAllCards()
         );
     }
 
